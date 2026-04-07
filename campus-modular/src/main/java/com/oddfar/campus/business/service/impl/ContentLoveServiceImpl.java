@@ -9,8 +9,13 @@ import com.oddfar.campus.business.mapper.ContentLoveMapper;
 import com.oddfar.campus.business.mapper.ContentMapper;
 import com.oddfar.campus.business.service.CategoryService;
 import com.oddfar.campus.business.service.ContentLoveService;
+import com.oddfar.campus.business.service.MessageService;
+import com.oddfar.campus.business.service.UserBehaviorService;
+import com.oddfar.campus.business.core.constant.CampusConstant;
 import com.oddfar.campus.common.core.LambdaQueryWrapperX;
+import com.oddfar.campus.common.core.RedisCache;
 import com.oddfar.campus.common.exception.ServiceException;
+import com.oddfar.campus.business.service.StatisticsService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -31,6 +36,14 @@ public class ContentLoveServiceImpl extends ServiceImpl<ContentLoveMapper, Conte
     private CategoryService categoryService;
     @Resource
     private ContentLoveMapper contentLoveMapper;
+    @Resource
+    private RedisCache redisCache;
+    @Resource
+    private MessageService messageService;
+    @Resource
+    private UserBehaviorService userBehaviorService;
+    @Resource
+    private StatisticsService statisticsService;
 
     @Override
     public int zanContent(Long userId, Long contentId) {
@@ -51,12 +64,28 @@ public class ContentLoveServiceImpl extends ServiceImpl<ContentLoveMapper, Conte
             contentEntity.setLoveCount(contentEntity.getLoveCount() - 1);
             contentMapper.updateById(contentEntity);
             contentLoveMapper.cancelLove(userId, contentId);
+            // 清除个人推荐缓存
+            redisCache.deleteObject(CampusConstant.RECOMMEND_USER_KEY_PREFIX + userId);
             return 0;
         } else {
             contentEntity.setLoveCount(contentEntity.getLoveCount() + 1);
             contentMapper.updateById(contentEntity);
             ContentLoveEntity contentLove = new ContentLoveEntity(userId, contentId);
             contentLoveMapper.insert(contentLove);
+            // 清除个人推荐缓存
+            redisCache.deleteObject(CampusConstant.RECOMMEND_USER_KEY_PREFIX + userId);
+
+            // 记录点赞行为
+            userBehaviorService.recordBehavior(userId, contentId, 2, null);
+
+            // 发送点赞通知
+            if (contentEntity.getUserId() != null && !contentEntity.getUserId().equals(userId)) {
+                messageService.sendLikeMessage(contentEntity.getUserId(), contentId, userId);
+            }
+
+            // 更新用户活跃度统计
+            statisticsService.updateUserActive(userId, 0, 0, 1);
+
             return 1;
         }
     }

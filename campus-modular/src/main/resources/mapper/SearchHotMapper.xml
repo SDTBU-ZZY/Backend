@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.oddfar.campus.business.mapper.SearchHotMapper">
+
+    <resultMap id="BaseResultMap" type="com.oddfar.campus.business.domain.entity.SearchHotEntity">
+        <id property="hotId" column="hot_id" jdbcType="BIGINT"/>
+        <result property="keyword" column="keyword" jdbcType="VARCHAR"/>
+        <result property="searchCount" column="search_count" jdbcType="INTEGER"/>
+        <result property="hotScore" column="hot_score" jdbcType="DECIMAL"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 获取热门搜索列表 -->
+    <select id="selectHotList" resultMap="BaseResultMap">
+        SELECT *
+        FROM campus_search_hot
+        ORDER BY hot_score DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 更新热门搜索 -->
+    <update id="updateHotSearch">
+        INSERT INTO campus_search_hot (hot_id, keyword, search_count, hot_score, update_time)
+        VALUES (CRC32(#{keyword}), #{keyword}, 1, 1, NOW())
+        ON DUPLICATE KEY UPDATE
+            search_count = search_count + 1,
+            update_time = NOW()
+    </update>
+
+    <!-- 更新热度分数 -->
+    <update id="updateHotScore">
+        UPDATE campus_search_hot
+        SET hot_score = search_count * (1 / (TIMESTAMPDIFF(HOUR, update_time, NOW()) + 1))
+    </update>
+
+</mapper>

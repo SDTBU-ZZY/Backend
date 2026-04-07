@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.oddfar.campus.business.mapper.RecommendRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.oddfar.campus.business.domain.entity.RecommendRecordEntity">
+        <id property="recordId" column="record_id" jdbcType="BIGINT"/>
+        <result property="userId" column="user_id" jdbcType="BIGINT"/>
+        <result property="contentId" column="content_id" jdbcType="BIGINT"/>
+        <result property="recommendType" column="recommend_type" jdbcType="TINYINT"/>
+        <result property="recommendScore" column="recommend_score" jdbcType="DECIMAL"/>
+        <result property="isClicked" column="is_clicked" jdbcType="TINYINT"/>
+        <result property="clickTime" column="click_time" jdbcType="TIMESTAMP"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+</mapper>

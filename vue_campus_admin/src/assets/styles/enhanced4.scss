@@ -1,0 +1,78 @@
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #5568d3 0%, #6a3f8f 100%);
+}
+
+/* 面包屑美化 */
+.el-breadcrumb__inner a,
+.el-breadcrumb__inner.is-link {
+  color: #606266 !important;
+  transition: color 0.3s ease !important;
+}
+
+.el-breadcrumb__inner a:hover,
+.el-breadcrumb__inner.is-link:hover {
+  color: #667eea !important;
+}
+
+/* 步骤条美化 */
+.el-step__title.is-process {
+  color: #667eea !important;
+  font-weight: 600 !important;
+}
+
+.el-step__head.is-process {
+  color: #667eea !important;
+  border-color: #667eea !important;
+}
+
+/* 开关美化 */
+.el-switch.is-checked .el-switch__core {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border-color: #667eea !important;
+}
+
+/* 单选框美化 */
+.el-radio__input.is-checked .el-radio__inner {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border-color: #667eea !important;
+}
+
+.el-radio__input.is-checked + .el-radio__label {
+  color: #667eea !important;
+}
+
+/* 复选框美化 */
+.el-checkbox__input.is-checked .el-checkbox__inner {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border-color: #667eea !important;
+}
+
+.el-checkbox__input.is-checked + .el-checkbox__label {
+  color: #667eea !important;
+}
+
+/* 进度条美化 */
+.el-progress-bar__inner {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+/* 加载动画美化 */
+.el-loading-spinner .circular {
+  stroke: #667eea !important;
+}

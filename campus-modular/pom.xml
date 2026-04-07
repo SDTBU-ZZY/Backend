@@ -21,6 +21,12 @@
             <groupId>com.oddfar.campus</groupId>
             <artifactId>campus-admin</artifactId>
         </dependency>
+
+        <!-- WebSocket -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

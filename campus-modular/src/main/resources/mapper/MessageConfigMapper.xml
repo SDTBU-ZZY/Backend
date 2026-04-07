@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.oddfar.campus.business.mapper.MessageConfigMapper">
+
+    <resultMap id="BaseResultMap" type="com.oddfar.campus.business.domain.entity.MessageConfigEntity">
+        <id property="configId" column="config_id" jdbcType="BIGINT"/>
+        <result property="userId" column="user_id" jdbcType="BIGINT"/>
+        <result property="likeNotify" column="like_notify" jdbcType="TINYINT"/>
+        <result property="commentNotify" column="comment_notify" jdbcType="TINYINT"/>
+        <result property="followNotify" column="follow_notify" jdbcType="TINYINT"/>
+        <result property="systemNotify" column="system_notify" jdbcType="TINYINT"/>
+        <result property="atNotify" column="at_notify" jdbcType="TINYINT"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 根据用户ID查询消息配置 -->
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT config_id, user_id, like_notify, comment_notify, follow_notify,
+               system_notify, at_notify, create_time, update_time
+        FROM campus_message_config
+        WHERE user_id = #{userId}
+    </select>
+
+</mapper>

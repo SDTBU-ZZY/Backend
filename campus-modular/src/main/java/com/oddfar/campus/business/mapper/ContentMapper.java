@@ -1,12 +1,14 @@
 package com.oddfar.campus.business.mapper;
 
 import com.oddfar.campus.business.domain.entity.ContentEntity;
+import com.oddfar.campus.business.domain.vo.ContentRecommendVo;
 import com.oddfar.campus.business.domain.vo.ContentVo;
 import com.oddfar.campus.common.core.BaseMapperX;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface ContentMapper extends BaseMapperX<ContentEntity> {
@@ -48,6 +50,26 @@ public interface ContentMapper extends BaseMapperX<ContentEntity> {
      * @return
      */
     List<ContentEntity> getSimpleContentText(List<Long> contentIdList);
+
+    /**
+     * 通用推荐：在SQL中计算推荐分
+     */
+    List<ContentRecommendVo> selectGeneralRecommendation(@Param("limit") int limit);
+
+    /**
+     * 获取近30天候选内容池
+     */
+    List<ContentRecommendVo> selectCandidateContent(@Param("limit") int limit);
+
+    /**
+     * 查询用户各分类点赞分布
+     */
+    List<Map<String, Object>> selectUserCategoryPreference(@Param("userId") Long userId);
+
+    /**
+     * 查询用户偏好标签ID集合
+     */
+    List<Long> selectUserPreferredTagIds(@Param("userId") Long userId);
 }
 
 

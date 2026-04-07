@@ -19,6 +19,9 @@ import com.oddfar.campus.business.service.CampusFileService;
 import com.oddfar.campus.business.service.CategoryService;
 import com.oddfar.campus.business.service.ContentService;
 import com.oddfar.campus.business.service.TagService;
+import com.oddfar.campus.business.service.RecommendService;
+import com.oddfar.campus.business.service.StatisticsService;
+import com.oddfar.campus.business.domain.vo.ContentRecommendVo;
 import com.oddfar.campus.common.core.page.PageUtils;
 import com.oddfar.campus.common.domain.PageResult;
 import com.oddfar.campus.common.exception.ServiceException;
@@ -28,9 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -39,7 +40,7 @@ import java.util.stream.Collectors;
 public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity>
         implements ContentService {
 
-    private static final int WEB_PAGE_SIZE = 5;
+    private static final int WEB_PAGE_SIZE = 10;
     @Resource
     private ContentMapper contentMapper;
     @Resource
@@ -50,6 +51,10 @@ public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity
     private CampusFileService fileService;
     @Resource
     private TagService tagService;
+    @Resource
+    private RecommendService recommendService;
+    @Resource
+    private StatisticsService statisticsService;
 
     @Override
     public PageResult<ContentVo> page(ContentEntity contentEntity) {
@@ -141,10 +146,13 @@ public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity
         }
 
         contentEntity.setContentId(IdWorker.getId());
-        contentEntity.setStatus(0);
+        contentEntity.setStatus(1); // 直接发布，不需要审核
         int insert = contentMapper.insert(contentEntity);
         //更新文件数据库
         fileService.updateContentFile(sendContentVo.getFileList(), contentEntity.getContentId());
+
+        // 更新用户活跃度统计
+        statisticsService.updateUserActive(SecurityUtils.getUserId(), 1, 0, 0);
 
         return insert;
     }
@@ -201,6 +209,42 @@ public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity
         } else {
             return false;
         }
+    }
+
+    @Override
+    public PageResult<ContentVo> recommendPage() {
+        // 获取推荐内容ID列表
+        List<ContentRecommendVo> recommendList;
+        if (SecurityUtils.isLogin()) {
+            recommendList = recommendService.getPersonalizedRecommendation(SecurityUtils.getUserId(), WEB_PAGE_SIZE);
+        } else {
+            recommendList = recommendService.getGeneralRecommendation(WEB_PAGE_SIZE);
+        }
+
+        if (recommendList == null || recommendList.isEmpty()) {
+            return new PageResult<>(new ArrayList<>(), 0);
+        }
+
+        // 提取contentId列表
+        List<Long> contentIds = recommendList.stream()
+                .map(ContentRecommendVo::getContentId).collect(Collectors.toList());
+
+        // 查询完整ContentVo
+        List<ContentVo> contentVos = contentMapper.selectContentByIds(contentIds);
+
+        // 按推荐分重新排序（selectContentByIds默认按create_time排序）
+        Map<Long, Integer> orderMap = new HashMap<>();
+        for (int i = 0; i < contentIds.size(); i++) {
+            orderMap.put(contentIds.get(i), i);
+        }
+        contentVos.sort(Comparator.comparingInt(vo -> orderMap.getOrDefault(vo.getContentId(), Integer.MAX_VALUE)));
+
+        // 复用已有方法填充数据
+        setAnonymous(contentVos);
+        setFileListByContentVos(contentVos);
+        setTagListByContentVos(contentVos);
+
+        return new PageResult<>(contentVos, contentVos.size());
     }
 
 

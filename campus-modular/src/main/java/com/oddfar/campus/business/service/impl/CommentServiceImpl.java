@@ -9,6 +9,8 @@ import com.oddfar.campus.business.enums.CampusBizCodeEnum;
 import com.oddfar.campus.business.mapper.CommentMapper;
 import com.oddfar.campus.business.mapper.ContentMapper;
 import com.oddfar.campus.business.service.CommentService;
+import com.oddfar.campus.business.service.MessageService;
+import com.oddfar.campus.business.service.UserBehaviorService;
 import com.oddfar.campus.common.core.page.PageUtils;
 import com.oddfar.campus.common.domain.PageResult;
 import com.oddfar.campus.common.exception.ServiceException;
@@ -18,6 +20,7 @@ import com.oddfar.campus.common.utils.StringUtils;
 import com.oddfar.campus.common.utils.ip.AddressUtils;
 import com.oddfar.campus.common.utils.ip.IpUtils;
 import com.oddfar.campus.framework.api.sysconfig.ConfigExpander;
+import com.oddfar.campus.business.service.StatisticsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +36,12 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, CommentEntity
     private CommentMapper commentMapper;
     @Autowired
     private ContentMapper contentMapper;
+    @Autowired
+    private MessageService messageService;
+    @Autowired
+    private UserBehaviorService userBehaviorService;
+    @Autowired
+    private StatisticsService statisticsService;
 
     @Override
     public PageResult<CommentEntity> page(CommentEntity comment) {
@@ -49,8 +58,8 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, CommentEntity
 
         if (content != null) {
             comment.setCommentId(content.getContentId());
-            //开始分页，固定大小5
-            PageUtils.startPage(5);
+            //开始分页，固定大小10
+            PageUtils.startPage(10);
             //获取一级评论
             List<CommentVo> oneLevel = commentMapper.getOneLevel(comment);
             //查询一级评论中的子评论有作者的
@@ -73,8 +82,8 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, CommentEntity
 
     @Override
     public PageResult<CommentVo> selectOneLevelChild(CommentEntity comment) {
-        //开始分页，固定大小5
-        PageUtils.startPage(5);
+        //开始分页，固定大小10
+        PageUtils.startPage(10);
         List<CommentVo> oneLevelChild = commentMapper.getOneLevelChild(comment);
         setCommentOther(oneLevelChild);
         //封装分页数据
@@ -139,7 +148,8 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, CommentEntity
             //设置一级评论id
             if (commentEntity.getParentId() == 0) {
                 comment.setOneLevelId(commentEntity.getCommentId());
-                comment.setToUserId(null);
+                // 回复一级评论时，设置 toUserId 为一级评论的作者
+                comment.setToUserId(commentEntity.getUserId());
             } else {
                 comment.setOneLevelId(commentEntity.getOneLevelId());
                 comment.setToUserId(commentEntity.getUserId());
@@ -153,6 +163,48 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, CommentEntity
         comment.setIp(IpUtils.getIpAddr(ServletUtils.getRequest()));
         comment.setAddress(AddressUtils.getRealAddressByIP(comment.getIp()));
         commentMapper.insert(comment);
+
+        // 记录评论行为
+        userBehaviorService.recordBehavior(userId, comment.getContentId(), 3, null);
+
+        // 发送评论通知
+        ContentEntity contentEntity = contentMapper.selectById(comment.getContentId());
+        if (contentEntity != null && contentEntity.getUserId() != null) {
+            // 如果是回复评论
+            if (comment.getToUserId() != null && !comment.getToUserId().equals(userId)) {
+                // 通知被回复的用户
+                messageService.sendCommentMessage(
+                    comment.getToUserId(),
+                    comment.getCommentId(),
+                    comment.getContentId(),
+                    userId
+                );
+
+                // 如果被回复的用户不是帖子作者，也通知帖子作者
+                if (!contentEntity.getUserId().equals(userId) && !contentEntity.getUserId().equals(comment.getToUserId())) {
+                    messageService.sendCommentMessage(
+                        contentEntity.getUserId(),
+                        comment.getCommentId(),
+                        comment.getContentId(),
+                        userId
+                    );
+                }
+            } else {
+                // 如果是直接评论帖子（一级评论），只通知帖子作者
+                if (!contentEntity.getUserId().equals(userId)) {
+                    messageService.sendCommentMessage(
+                        contentEntity.getUserId(),
+                        comment.getCommentId(),
+                        comment.getContentId(),
+                        userId
+                    );
+                }
+            }
+        }
+
+        // 更新用户活跃度统计
+        statisticsService.updateUserActive(userId, 0, 1, 0);
+
         return comment.getCommentId();
     }
 

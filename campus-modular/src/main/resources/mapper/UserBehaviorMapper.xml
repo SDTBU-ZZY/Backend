@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.oddfar.campus.business.mapper.UserBehaviorMapper">
+
+    <resultMap id="BaseResultMap" type="com.oddfar.campus.business.domain.entity.UserBehaviorEntity">
+        <id property="behaviorId" column="behavior_id" jdbcType="BIGINT"/>
+        <result property="userId" column="user_id" jdbcType="BIGINT"/>
+        <result property="contentId" column="content_id" jdbcType="BIGINT"/>
+        <result property="behaviorType" column="behavior_type" jdbcType="TINYINT"/>
+        <result property="duration" column="duration" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 获取用户最近浏览的内容分类 -->
+    <select id="selectRecentViewCategories" resultType="java.lang.Long">
+        SELECT DISTINCT c.category_id
+        FROM campus_user_behavior ub
+        INNER JOIN campus_content c ON ub.content_id = c.content_id
+        WHERE ub.user_id = #{userId}
+          AND ub.behavior_type = 1
+          AND c.del_flag = 0
+        ORDER BY ub.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 获取用户行为统计 -->
+    <select id="selectUserBehaviorStats" resultType="java.util.Map">
+        SELECT
+            COUNT(CASE WHEN behavior_type = 1 THEN 1 END) as viewCount,
+            COUNT(CASE WHEN behavior_type = 2 THEN 1 END) as likeCount,
+            COUNT(CASE WHEN behavior_type = 3 THEN 1 END) as commentCount,
+            COUNT(CASE WHEN behavior_type = 4 THEN 1 END) as collectCount,
+            COUNT(CASE WHEN behavior_type = 5 THEN 1 END) as shareCount
+        FROM campus_user_behavior
+        WHERE user_id = #{userId}
+    </select>
+
+    <!-- 获取相似用户（基于共同浏览的内容） -->
+    <select id="selectSimilarUsers" resultType="java.lang.Long">
+        SELECT ub2.user_id
+        FROM campus_user_behavior ub1
+        INNER JOIN campus_user_behavior ub2
+            ON ub1.content_id = ub2.content_id
+            AND ub1.user_id != ub2.user_id
+        WHERE ub1.user_id = #{userId}
+          AND ub1.behavior_type IN (1, 2, 4)
+          AND ub2.behavior_type IN (1, 2, 4)
+        GROUP BY ub2.user_id
+        ORDER BY COUNT(*) DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

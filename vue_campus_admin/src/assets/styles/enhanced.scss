@@ -1,0 +1,62 @@
+/* 增强样式 - 现代化美化 */
+
+/* 全局按钮美化 */
+.el-button {
+  border-radius: 8px !important;
+  transition: all 0.3s ease !important;
+  font-weight: 500 !important;
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border: none !important;
+}
+
+.el-button--primary:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4) !important;
+}
+
+.el-button--success {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
+  border: none !important;
+}
+
+.el-button--success:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4) !important;
+}
+
+.el-button--warning {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+  border: none !important;
+}
+
+.el-button--warning:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(240, 147, 251, 0.4) !important;
+}
+
+.el-button--danger {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%) !important;
+  border: none !important;
+}
+
+.el-button--danger:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(250, 112, 154, 0.4) !important;
+}
+
+/* 输入框美化 */
+.el-input__inner,
+.el-textarea__inner {
+  border-radius: 8px !important;
+  transition: all 0.3s ease !important;
+  border: 1px solid #e0e0e0 !important;
+}
+
+.el-input__inner:focus,
+.el-textarea__inner:focus {
+  border-color: #667eea !important;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1) !important;
+}

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.oddfar.campus.business.mapper.UserActiveMapper">
+
+    <resultMap id="UserActiveRankMap" type="com.oddfar.campus.business.domain.vo.UserActiveRankVO">
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="nickName" column="nick_name"/>
+        <result property="avatar" column="avatar"/>
+        <result property="postCount" column="post_count"/>
+        <result property="commentCount" column="comment_count"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="activeScore" column="active_score"/>
+    </resultMap>
+
+    <!-- 获取用户活跃度排行 -->
+    <select id="getUserActiveRank" resultMap="UserActiveRankMap">
+        SELECT
+            ua.user_id,
+            u.user_name,
+            u.nick_name,
+            u.avatar,
+            SUM(ua.post_count) as post_count,
+            SUM(ua.comment_count) as comment_count,
+            SUM(ua.like_count) as like_count,
+            (SUM(ua.post_count) * 5 + SUM(ua.comment_count) * 2 + SUM(ua.like_count)) as active_score
+        FROM campus_user_active ua
+        LEFT JOIN sys_user u ON ua.user_id = u.user_id
+        WHERE ua.stat_date BETWEEN #{startDate} AND #{endDate}
+        GROUP BY ua.user_id, u.user_name, u.nick_name, u.avatar
+        ORDER BY active_score DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 更新用户活跃度 -->
+    <insert id="updateUserActive">
+        INSERT INTO campus_user_active (
+            active_id, user_id, stat_date, post_count, comment_count, like_count
+        )
+        VALUES (
+            CONCAT(#{userId}, DATE_FORMAT(#{statDate}, '%Y%m%d')),
+            #{userId},
+            #{statDate},
+            #{postCount},
+            #{commentCount},
+            #{likeCount}
+        )
+        ON DUPLICATE KEY UPDATE
+            post_count = post_count + #{postCount},
+            comment_count = comment_count + #{commentCount},
+            like_count = like_count + #{likeCount}
+    </insert>
+
+</mapper>

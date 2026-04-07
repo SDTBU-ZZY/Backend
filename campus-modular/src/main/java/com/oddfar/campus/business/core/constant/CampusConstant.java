@@ -36,4 +36,24 @@ public class CampusConstant {
      */
     public static final Integer RESET_PWD_EXPIRATION = 10;
 
+    /**
+     * 通用推荐缓存key
+     */
+    public static final String RECOMMEND_GENERAL_KEY = "recommend:general";
+
+    /**
+     * 用户个性化推荐缓存key前缀
+     */
+    public static final String RECOMMEND_USER_KEY_PREFIX = "recommend:user:";
+
+    /**
+     * 通用推荐缓存过期时间（分钟）
+     */
+    public static final Integer RECOMMEND_GENERAL_EXPIRATION = 30;
+
+    /**
+     * 用户个性化推荐缓存过期时间（分钟）
+     */
+    public static final Integer RECOMMEND_USER_EXPIRATION = 15;
+
 }

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.oddfar.campus.business.mapper.ContentHotMapper">
+
+    <resultMap id="BaseResultMap" type="com.oddfar.campus.business.domain.entity.ContentHotEntity">
+        <id property="hotId" column="hot_id" jdbcType="BIGINT"/>
+        <result property="contentId" column="content_id" jdbcType="BIGINT"/>
+        <result property="hotScore" column="hot_score" jdbcType="DECIMAL"/>
+        <result property="viewCount" column="view_count" jdbcType="INTEGER"/>
+        <result property="likeCount" column="like_count" jdbcType="INTEGER"/>
+        <result property="commentCount" column="comment_count" jdbcType="INTEGER"/>
+        <result property="shareCount" column="share_count" jdbcType="INTEGER"/>
+        <result property="collectCount" column="collect_count" jdbcType="INTEGER"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 获取热门内容ID列表 -->
+    <select id="selectHotContentIds" resultType="java.lang.Long">
+        SELECT content_id
+        FROM campus_content_hot
+        ORDER BY hot_score DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 更新内容热度分数 -->
+    <update id="updateHotScore">
+        UPDATE campus_content_hot
+        SET hot_score = (
+            view_count * 1 +
+            like_count * 3 +
+            comment_count * 5 +
+            collect_count * 8 +
+            share_count * 10
+        ) * (1 / (TIMESTAMPDIFF(HOUR, update_time, NOW()) + 2))
+        WHERE content_id = #{contentId}
+    </update>
+
+</mapper>

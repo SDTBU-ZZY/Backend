@@ -1,0 +1,75 @@
+/* 卡片美化 */
+.el-card {
+  border-radius: 12px !important;
+  border: 1px solid rgba(102, 126, 234, 0.1) !important;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.08) !important;
+  transition: all 0.3s ease !important;
+}
+
+.el-card:hover {
+  box-shadow: 0 6px 30px rgba(102, 126, 234, 0.12) !important;
+  transform: translateY(-2px) !important;
+}
+
+.el-card__header {
+  background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%) !important;
+  border-bottom: 1px solid rgba(102, 126, 234, 0.1) !important;
+  font-weight: 600 !important;
+}
+
+/* 对话框美化 */
+.el-dialog {
+  border-radius: 16px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2) !important;
+}
+
+.el-dialog__header {
+  background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%) !important;
+  border-bottom: 1px solid rgba(102, 126, 234, 0.1) !important;
+  border-radius: 16px 16px 0 0 !important;
+}
+
+.el-dialog__title {
+  font-weight: 600 !important;
+  color: #333 !important;
+}
+
+/* 表格美化 */
+.el-table {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+.el-table th {
+  background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%) !important;
+  color: #333 !important;
+  font-weight: 600 !important;
+}
+
+.el-table tr:hover > td {
+  background: rgba(102, 126, 234, 0.05) !important;
+}
+
+.el-table td,
+.el-table th {
+  border-bottom: 1px solid rgba(102, 126, 234, 0.08) !important;
+}
+
+/* 分页美化 */
+.el-pagination.is-background .el-pager li:not(.disabled).active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border-radius: 6px !important;
+}
+
+.el-pagination.is-background .el-pager li {
+  border-radius: 6px !important;
+  margin: 0 3px !important;
+}
+
+.el-pagination.is-background .el-pager li:hover {
+  color: #667eea !important;
+}
+
+.el-pagination button {
+  border-radius: 6px !important;
+}

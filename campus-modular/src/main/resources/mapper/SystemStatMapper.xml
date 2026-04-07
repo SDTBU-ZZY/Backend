@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.oddfar.campus.business.mapper.SystemStatMapper">
+
+    <resultMap id="SystemOverviewMap" type="com.oddfar.campus.business.domain.vo.SystemOverviewVO">
+        <result property="totalUsers" column="total_users"/>
+        <result property="todayNewUsers" column="today_new_users"/>
+        <result property="activeUsers" column="active_users"/>
+        <result property="totalContents" column="total_contents"/>
+        <result property="todayNewContents" column="today_new_contents"/>
+        <result property="totalComments" column="total_comments"/>
+        <result property="todayNewComments" column="today_new_comments"/>
+        <result property="totalViews" column="total_views"/>
+        <result property="totalLikes" column="total_likes"/>
+    </resultMap>
+
+    <resultMap id="TrendStatMap" type="com.oddfar.campus.business.domain.vo.TrendStatVO">
+        <result property="date" column="stat_date"/>
+        <result property="userCount" column="new_users"/>
+        <result property="contentCount" column="new_contents"/>
+        <result property="commentCount" column="new_comments"/>
+        <result property="viewCount" column="total_views"/>
+        <result property="likeCount" column="total_likes"/>
+    </resultMap>
+
+    <!-- 获取系统概览统计 -->
+    <select id="getSystemOverview" resultMap="SystemOverviewMap">
+        SELECT
+            (SELECT COUNT(*) FROM sys_user WHERE del_flag = 0) as total_users,
+            (SELECT COUNT(*) FROM sys_user WHERE del_flag = 0 AND DATE(create_time) = CURDATE()) as today_new_users,
+            (SELECT COUNT(DISTINCT user_id) FROM campus_user_active WHERE stat_date = CURDATE()) as active_users,
+            (SELECT COUNT(*) FROM campus_content WHERE del_flag = 0) as total_contents,
+            (SELECT COUNT(*) FROM campus_content WHERE del_flag = 0 AND DATE(create_time) = CURDATE()) as today_new_contents,
+            (SELECT COUNT(*) FROM campus_comment WHERE del_flag = 0) as total_comments,
+            (SELECT COUNT(*) FROM campus_comment WHERE del_flag = 0 AND DATE(create_time) = CURDATE()) as today_new_comments,
+            (SELECT COALESCE(SUM(view_count), 0) FROM campus_content_hot) as total_views,
+            (SELECT COALESCE(SUM(like_count), 0) FROM campus_content_hot) as total_likes
+    </select>
+
+    <!-- 获取趋势统计 -->
+    <select id="getTrendStat" resultMap="TrendStatMap">
+        SELECT
+            DATE_FORMAT(stat_date, '%Y-%m-%d') as stat_date,
+            new_users,
+            new_contents,
+            new_comments,
+            total_views,
+            total_likes
+        FROM campus_system_stat
+        WHERE stat_date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY stat_date ASC
+    </select>
+
+    <!-- 统计每日数据 -->
+    <insert id="statDailyData">
+        INSERT INTO campus_system_stat (
+            stat_id, stat_date, total_users, new_users, active_users,
+            total_contents, new_contents, total_comments, new_comments,
+            total_views, total_likes
+        )
+        SELECT
+            #{statDate} * 1000000 + 1,
+            #{statDate},
+            (SELECT COUNT(*) FROM sys_user WHERE del_flag = 0),
+            (SELECT COUNT(*) FROM sys_user WHERE del_flag = 0 AND DATE(create_time) = #{statDate}),
+            (SELECT COUNT(DISTINCT user_id) FROM campus_user_active WHERE stat_date = #{statDate}),
+            (SELECT COUNT(*) FROM campus_content WHERE del_flag = 0),
+            (SELECT COUNT(*) FROM campus_content WHERE del_flag = 0 AND DATE(create_time) = #{statDate}),
+            (SELECT COUNT(*) FROM campus_comment WHERE del_flag = 0),
+            (SELECT COUNT(*) FROM campus_comment WHERE del_flag = 0 AND DATE(create_time) = #{statDate}),
+            (SELECT COALESCE(SUM(view_count), 0) FROM campus_content_hot),
+            (SELECT COALESCE(SUM(like_count), 0) FROM campus_content_hot)
+        ON DUPLICATE KEY UPDATE
+            total_users = VALUES(total_users),
+            new_users = VALUES(new_users),
+            active_users = VALUES(active_users),
+            total_contents = VALUES(total_contents),
+            new_contents = VALUES(new_contents),
+            total_comments = VALUES(total_comments),
+            new_comments = VALUES(new_comments),
+            total_views = VALUES(total_views),
+            total_likes = VALUES(total_likes)
+    </insert>
+
+</mapper>

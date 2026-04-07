@@ -13,7 +13,15 @@ package com.oddfar.campus.common.enums;
  */
 public enum BizCodeEnum {
     UNKNOWN_EXCEPTION(10000, "系统未知错误"),
-    VALID_EXCEPTION(10001, "参数校验异常");
+    VALID_EXCEPTION(10001, "参数校验异常"),
+    DATABASE_EXCEPTION(10002, "数据库操作失败"),
+    SQL_SYNTAX_EXCEPTION(10003, "数据库字段不存在"),
+    DUPLICATE_KEY_EXCEPTION(10004, "数据已存在"),
+    FOREIGN_KEY_EXCEPTION(10005, "数据存在关联，无法删除"),
+    DATA_TOO_LONG_EXCEPTION(10006, "数据长度超出限制"),
+    TABLE_NOT_EXIST_EXCEPTION(10007, "数据表不存在"),
+    ACCESS_DENIED_EXCEPTION(10008, "数据库访问权限不足"),
+    CONNECTION_EXCEPTION(10009, "数据库连接失败");
 
     private Integer code;
     private String msg;

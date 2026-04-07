@@ -91,6 +91,21 @@ public class TokenService {
     }
 
     /**
+     * 获取当前用户ID
+     *
+     * @return 用户ID，未登录返回null
+     */
+    public Long getUserId() {
+        try {
+            HttpServletRequest request = ServletUtils.getRequest();
+            LoginUserToken loginUserToken = getLoginUserToken(request);
+            return loginUserToken != null ? loginUserToken.getUserId() : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
      * 获取用户身份信息
      *
      * @return 用户信息

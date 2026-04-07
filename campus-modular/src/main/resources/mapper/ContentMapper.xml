@@ -175,8 +175,9 @@
                 CASE WHEN LENGTH(c.content)>20
                          THEN CONCAT(SUBSTRING(c.content,1,10),'...')
                      ELSE c.content END
-                ) AS content, c.content_id, c.love_count
+                ) AS content, c.content_id, c.love_count, c.category_id, cat.category_name
         FROM campus_content c
+        LEFT JOIN campus_category cat ON c.category_id = cat.category_id
         WHERE c.del_flag = '0' and c.status = 1
         ORDER BY c.love_count DESC,c.create_time DESC
             LIMIT 0,10
@@ -195,6 +196,76 @@
                                           #{contentId}
                                       </foreach>
         ORDER BY c.create_time DESC
+    </select>
+
+    <!-- 通用推荐：SQL中直接计算推荐分 -->
+    <select id="selectGeneralRecommendation" resultType="com.oddfar.campus.business.domain.vo.ContentRecommendVo">
+        SELECT
+            c.content_id AS contentId,
+            (CASE WHEN LENGTH(c.content) > 20
+                  THEN CONCAT(SUBSTRING(c.content, 1, 10), '...')
+                  ELSE c.content END) AS content,
+            c.love_count AS loveCount,
+            c.category_id AS categoryId,
+            cat.category_name AS categoryName,
+            c.create_time AS createTime,
+            IFNULL(cm.comment_count, 0) AS commentCount,
+            (IFNULL(c.love_count, 0) * 2 + IFNULL(cm.comment_count, 0) * 3)
+                * (1.0 / (1 + DATEDIFF(NOW(), c.create_time) * 0.1))
+                * (CASE WHEN TIMESTAMPDIFF(HOUR, c.create_time, NOW()) &lt; 24 THEN 1.5 ELSE 1.0 END)
+            AS score
+        FROM campus_content c
+        LEFT JOIN campus_category cat ON c.category_id = cat.category_id
+        LEFT JOIN (
+            SELECT content_id, COUNT(*) AS comment_count
+            FROM campus_comment
+            WHERE del_flag = '0'
+            GROUP BY content_id
+        ) cm ON c.content_id = cm.content_id
+        WHERE c.del_flag = '0' AND c.status = 1
+        ORDER BY score DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 候选内容池：近30天，带评论数 -->
+    <select id="selectCandidateContent" resultType="com.oddfar.campus.business.domain.vo.ContentRecommendVo">
+        SELECT
+            c.content_id AS contentId,
+            c.content AS content,
+            c.love_count AS loveCount,
+            c.category_id AS categoryId,
+            cat.category_name AS categoryName,
+            c.create_time AS createTime,
+            IFNULL(cm.comment_count, 0) AS commentCount
+        FROM campus_content c
+        LEFT JOIN campus_category cat ON c.category_id = cat.category_id
+        LEFT JOIN (
+            SELECT content_id, COUNT(*) AS comment_count
+            FROM campus_comment
+            WHERE del_flag = '0'
+            GROUP BY content_id
+        ) cm ON c.content_id = cm.content_id
+        WHERE c.del_flag = '0' AND c.status = 1
+          AND c.create_time >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+        ORDER BY c.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 用户各分类点赞分布 -->
+    <select id="selectUserCategoryPreference" resultType="java.util.Map">
+        SELECT c.category_id AS categoryId, COUNT(*) AS cnt
+        FROM campus_content_love l
+        INNER JOIN campus_content c ON l.content_id = c.content_id AND c.del_flag = '0'
+        WHERE l.user_id = #{userId}
+        GROUP BY c.category_id
+    </select>
+
+    <!-- 用户偏好标签ID集合 -->
+    <select id="selectUserPreferredTagIds" resultType="java.lang.Long">
+        SELECT DISTINCT ct.tag_id
+        FROM campus_content_love l
+        INNER JOIN campus_content_tag ct ON l.content_id = ct.content_id
+        WHERE l.user_id = #{userId}
     </select>
 
 </mapper>

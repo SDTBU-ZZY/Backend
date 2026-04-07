@@ -104,4 +104,11 @@ public interface ContentService extends IService<ContentEntity> {
      * @return
      */
     boolean checkOwnContent(Long contentId);
+
+    /**
+     * 推荐墙
+     *
+     * @return
+     */
+    PageResult<ContentVo> recommendPage();
 }

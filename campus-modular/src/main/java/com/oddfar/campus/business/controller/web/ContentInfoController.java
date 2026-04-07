@@ -6,6 +6,8 @@ import com.oddfar.campus.business.domain.vo.ContentVo;
 import com.oddfar.campus.business.domain.vo.SendContentVo;
 import com.oddfar.campus.business.service.ContentLoveService;
 import com.oddfar.campus.business.service.ContentService;
+import com.oddfar.campus.business.service.RecommendService;
+import com.oddfar.campus.business.domain.vo.ContentRecommendVo;
 import com.oddfar.campus.common.annotation.Anonymous;
 import com.oddfar.campus.common.annotation.ApiResource;
 import com.oddfar.campus.common.core.page.PageUtils;
@@ -31,6 +33,8 @@ public class ContentInfoController {
     private ContentService contentService;
     @Autowired
     private ContentLoveService loveService;
+    @Autowired
+    private RecommendService recommendService;
 
     /**
      * 查询信息墙内容列表
@@ -53,12 +57,16 @@ public class ContentInfoController {
                 //热门墙
                 page = contentService.hotPage();
                 break;
+            case "3":
+                //推荐墙
+                page = contentService.recommendPage();
+                break;
             default:
                 ContentEntity contentEntity = new ContentEntity();
                 contentEntity.setCategoryId(Long.valueOf(meta));
                 contentEntity.setStatus(1);
                 //开始分页
-                PageUtils.startPage(5);
+                PageUtils.startPage(10);
                 page = contentService.page(contentEntity);
                 break;
         }
@@ -86,6 +94,22 @@ public class ContentInfoController {
 
         List<ContentEntity> simpleHotContent = contentService.getSimpleHotContent();
         return R.ok(simpleHotContent);
+    }
+
+    /**
+     * 获取推荐内容列表（侧边栏，10条简要数据）
+     */
+    @Anonymous
+    @GetMapping(value = "/recommendContent", name = "获取推荐内容列表")
+    public R getRecommendContent() {
+        int limit = 10;
+        List<ContentRecommendVo> list;
+        if (SecurityUtils.isLogin()) {
+            list = recommendService.getPersonalizedRecommendation(SecurityUtils.getUserId(), limit);
+        } else {
+            list = recommendService.getGeneralRecommendation(limit);
+        }
+        return R.ok(list);
     }
 
     /**

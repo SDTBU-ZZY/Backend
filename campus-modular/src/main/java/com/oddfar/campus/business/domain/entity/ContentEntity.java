@@ -77,6 +77,12 @@ public class ContentEntity extends BaseEntity {
     private String remark;
 
     /**
+     * 分类名称（非数据库字段）
+     */
+    @TableField(exist = false)
+    private String categoryName;
+
+    /**
      * 文件URL列表
      */
     @TableField(exist = false)
