@@ -39,18 +39,43 @@
             (SELECT COALESCE(SUM(like_count), 0) FROM campus_content_hot) as total_likes
     </select>
 
-    <!-- 获取趋势统计 -->
+    <!-- 获取趋势统计（直接从业务表实时统计） -->
     <select id="getTrendStat" resultMap="TrendStatMap">
         SELECT
-            DATE_FORMAT(stat_date, '%Y-%m-%d') as stat_date,
-            new_users,
-            new_contents,
-            new_comments,
-            total_views,
-            total_likes
-        FROM campus_system_stat
-        WHERE stat_date BETWEEN #{startDate} AND #{endDate}
-        ORDER BY stat_date ASC
+            d.stat_date,
+            COALESCE(u.cnt, 0) as new_users,
+            COALESCE(c.cnt, 0) as new_contents,
+            COALESCE(cm.cnt, 0) as new_comments,
+            0 as total_views,
+            0 as total_likes
+        FROM (
+            SELECT DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL n DAY), '%Y-%m-%d') as stat_date
+            FROM (
+                SELECT 0 n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4
+                UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9
+                UNION SELECT 10 UNION SELECT 11 UNION SELECT 12 UNION SELECT 13 UNION SELECT 14
+                UNION SELECT 15 UNION SELECT 16 UNION SELECT 17 UNION SELECT 18 UNION SELECT 19
+                UNION SELECT 20 UNION SELECT 21 UNION SELECT 22 UNION SELECT 23 UNION SELECT 24
+                UNION SELECT 25 UNION SELECT 26 UNION SELECT 27 UNION SELECT 28 UNION SELECT 29
+            ) nums
+        ) d
+        LEFT JOIN (
+            SELECT DATE(create_time) as dt, COUNT(*) as cnt
+            FROM sys_user WHERE del_flag = 0
+            GROUP BY DATE(create_time)
+        ) u ON d.stat_date = u.dt
+        LEFT JOIN (
+            SELECT DATE(create_time) as dt, COUNT(*) as cnt
+            FROM campus_content WHERE del_flag = 0
+            GROUP BY DATE(create_time)
+        ) c ON d.stat_date = c.dt
+        LEFT JOIN (
+            SELECT DATE(create_time) as dt, COUNT(*) as cnt
+            FROM campus_comment WHERE del_flag = 0
+            GROUP BY DATE(create_time)
+        ) cm ON d.stat_date = cm.dt
+        WHERE d.stat_date BETWEEN DATE_FORMAT(#{startDate}, '%Y-%m-%d') AND DATE_FORMAT(#{endDate}, '%Y-%m-%d')
+        ORDER BY d.stat_date ASC
     </select>
 
     <!-- 统计每日数据 -->

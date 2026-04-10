@@ -90,3 +90,32 @@
   .el-submenu__icon-arrow {
   display: none;
 }
+
+// 统一操作按钮样式：实色背景 + 白色字体（统一蓝色）
+.el-button--primary,
+.el-button--success,
+.el-button--warning,
+.el-button--danger,
+.el-button--info {
+  background-color: #1890ff !important;
+  border-color: #1890ff !important;
+  color: #fff !important;
+
+  &:hover, &:focus {
+    background-color: #40a9ff !important;
+    border-color: #40a9ff !important;
+    color: #fff !important;
+  }
+
+  &:active {
+    background-color: #096dd9 !important;
+    border-color: #096dd9 !important;
+    color: #fff !important;
+  }
+
+  &.is-disabled {
+    background-color: #a0cfff !important;
+    border-color: #a0cfff !important;
+    color: #fff !important;
+  }
+}

@@ -36,7 +36,6 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, CategoryEnt
         return categoryMapper.selectList(new LambdaQueryWrapperX<CategoryEntity>()
                 .likeIfPresent(CategoryEntity::getCategoryName, category.getCategoryName())
                 .eqIfPresent(CategoryEntity::getStatus, category.getStatus())
-                .eq(CategoryEntity::getStatus, 0)
                 .orderByAsc(CategoryEntity::getOrderNum)
         );
     }

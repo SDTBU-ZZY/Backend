@@ -7,44 +7,34 @@
   font-weight: 500 !important;
 }
 
-.el-button--primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-  border: none !important;
+.el-button--primary,
+.el-button--success,
+.el-button--warning,
+.el-button--danger,
+.el-button--primary.is-plain,
+.el-button--success.is-plain,
+.el-button--warning.is-plain,
+.el-button--danger.is-plain,
+.el-button--info.is-plain {
+  background: #1890ff !important;
+  border-color: #1890ff !important;
+  color: #fff !important;
 }
 
-.el-button--primary:hover {
+.el-button--primary:hover,
+.el-button--success:hover,
+.el-button--warning:hover,
+.el-button--danger:hover,
+.el-button--primary.is-plain:hover,
+.el-button--success.is-plain:hover,
+.el-button--warning.is-plain:hover,
+.el-button--danger.is-plain:hover,
+.el-button--info.is-plain:hover {
+  background: #40a9ff !important;
+  border-color: #40a9ff !important;
+  color: #fff !important;
   transform: translateY(-2px) !important;
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4) !important;
-}
-
-.el-button--success {
-  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
-  border: none !important;
-}
-
-.el-button--success:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4) !important;
-}
-
-.el-button--warning {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
-  border: none !important;
-}
-
-.el-button--warning:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 6px 20px rgba(240, 147, 251, 0.4) !important;
-}
-
-.el-button--danger {
-  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%) !important;
-  border: none !important;
-}
-
-.el-button--danger:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 6px 20px rgba(250, 112, 154, 0.4) !important;
+  box-shadow: 0 6px 20px rgba(24, 144, 255, 0.4) !important;
 }
 
 /* 输入框美化 */

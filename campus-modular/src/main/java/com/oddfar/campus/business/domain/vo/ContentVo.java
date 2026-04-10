@@ -1,7 +1,6 @@
 package com.oddfar.campus.business.domain.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.oddfar.campus.business.domain.entity.ContentTagEntity;
 import lombok.Data;
 
 import java.util.Date;
@@ -71,8 +70,6 @@ public class ContentVo {
 //    private SysUserEntity userEntity;
 
 //    private CategoryEntity category;
-
-    private List<ContentTagEntity> tags;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date createTime;

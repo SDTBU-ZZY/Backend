@@ -53,13 +53,7 @@
         <!--            <result property="categoryName" column="category_name"/>-->
         <!--        </association>-->
 
-        <collection property="tags" javaType="java.util.List" resultMap="tagResult"/>
-    </resultMap>
 
-
-    <resultMap id="tagResult" type="TagEntity">
-        <id property="tagId" column="tag_id"/>
-        <result property="tagName" column="tag_name"/>
     </resultMap>
 
 
@@ -258,14 +252,6 @@
         INNER JOIN campus_content c ON l.content_id = c.content_id AND c.del_flag = '0'
         WHERE l.user_id = #{userId}
         GROUP BY c.category_id
-    </select>
-
-    <!-- 用户偏好标签ID集合 -->
-    <select id="selectUserPreferredTagIds" resultType="java.lang.Long">
-        SELECT DISTINCT ct.tag_id
-        FROM campus_content_love l
-        INNER JOIN campus_content_tag ct ON l.content_id = ct.content_id
-        WHERE l.user_id = #{userId}
     </select>
 
 </mapper>

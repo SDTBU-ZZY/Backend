@@ -57,7 +57,7 @@ public class ContentInfoController {
                 //热门墙
                 page = contentService.hotPage();
                 break;
-            case "3":
+            case "2041766034467065857":
                 //推荐墙
                 page = contentService.recommendPage();
                 break;

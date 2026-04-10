@@ -65,11 +65,6 @@ public interface ContentMapper extends BaseMapperX<ContentEntity> {
      * 查询用户各分类点赞分布
      */
     List<Map<String, Object>> selectUserCategoryPreference(@Param("userId") Long userId);
-
-    /**
-     * 查询用户偏好标签ID集合
-     */
-    List<Long> selectUserPreferredTagIds(@Param("userId") Long userId);
 }
 
 

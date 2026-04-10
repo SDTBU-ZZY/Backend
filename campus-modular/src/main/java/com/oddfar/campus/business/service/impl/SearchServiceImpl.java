@@ -3,10 +3,12 @@ package com.oddfar.campus.business.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.oddfar.campus.business.domain.entity.CategoryEntity;
 import com.oddfar.campus.business.domain.entity.ContentEntity;
 import com.oddfar.campus.business.domain.entity.SearchHistoryEntity;
 import com.oddfar.campus.business.domain.entity.SearchHotEntity;
 import com.oddfar.campus.business.domain.vo.ContentVo;
+import com.oddfar.campus.business.mapper.CategoryMapper;
 import com.oddfar.campus.business.mapper.ContentMapper;
 import com.oddfar.campus.business.mapper.SearchHistoryMapper;
 import com.oddfar.campus.business.mapper.SearchHotMapper;
@@ -40,6 +42,9 @@ public class SearchServiceImpl extends ServiceImpl<SearchHistoryMapper, SearchHi
     @Resource
     private ContentMapper contentMapper;
 
+    @Resource
+    private CategoryMapper categoryMapper;
+
     @Override
     public PageResult<ContentVo> searchContent(String keyword, Long categoryId, Integer pageNum, Integer pageSize) {
         if (StringUtils.isEmpty(keyword)) {
@@ -54,9 +59,20 @@ public class SearchServiceImpl extends ServiceImpl<SearchHistoryMapper, SearchHi
         wrapper.eq(ContentEntity::getDelFlag, 0)
                 .eq(ContentEntity::getStatus, 1);
 
-        // 分类筛选
+        // 分类筛选（包含子分类）
         if (categoryId != null && categoryId > 0) {
-            wrapper.eq(ContentEntity::getCategoryId, categoryId);
+            List<Long> categoryIds = new ArrayList<>();
+            categoryIds.add(categoryId);
+            // 查询子分类
+            LambdaQueryWrapper<CategoryEntity> catWrapper = new LambdaQueryWrapper<>();
+            catWrapper.eq(CategoryEntity::getParentId, categoryId);
+            List<CategoryEntity> children = categoryMapper.selectList(catWrapper);
+            if (children != null && children.size() > 0) {
+                for (CategoryEntity child : children) {
+                    categoryIds.add(child.getCategoryId());
+                }
+            }
+            wrapper.in(ContentEntity::getCategoryId, categoryIds);
         }
 
         // 关键词搜索（内容）

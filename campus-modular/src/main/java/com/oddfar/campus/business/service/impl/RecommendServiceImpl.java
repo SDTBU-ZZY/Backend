@@ -3,11 +3,9 @@ package com.oddfar.campus.business.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.oddfar.campus.business.core.constant.CampusConstant;
 import com.oddfar.campus.business.domain.entity.ContentEntity;
-import com.oddfar.campus.business.domain.entity.ContentTagEntity;
 import com.oddfar.campus.business.domain.vo.ContentRecommendVo;
 import com.oddfar.campus.business.mapper.*;
 import com.oddfar.campus.business.service.RecommendService;
-import com.oddfar.campus.business.service.TagService;
 import com.oddfar.campus.common.core.RedisCache;
 import org.springframework.stereotype.Service;
 
@@ -28,9 +26,6 @@ public class RecommendServiceImpl implements RecommendService {
 
     @Resource
     private RedisCache redisCache;
-
-    @Resource
-    private TagService tagService;
 
     @Resource
     private UserBehaviorMapper userBehaviorMapper;
@@ -84,32 +79,15 @@ public class RecommendServiceImpl implements RecommendService {
             categoryScoreMap.put(categoryId, (double) cnt / totalLikes);
         }
 
-        // 获取用户偏好标签集合
-        List<Long> preferredTagIds = contentMapper.selectUserPreferredTagIds(userId);
-        Set<Long> preferredTagSet = new HashSet<>(preferredTagIds);
-
         // 获取候选内容池（50条）
         List<ContentRecommendVo> candidates = contentMapper.selectCandidateContent(50);
-
-        // 获取候选内容的标签信息，用于标签匹配
-        List<Long> candidateIds = candidates.stream()
-                .map(ContentRecommendVo::getContentId).collect(Collectors.toList());
-        Map<Long, List<Long>> contentTagMap = new HashMap<>();
-        if (!candidateIds.isEmpty()) {
-            List<ContentTagEntity> contentTags = tagService.getTagListByContentIds(candidateIds);
-            contentTagMap = contentTags.stream().collect(Collectors.groupingBy(
-                    ContentTagEntity::getContentId,
-                    Collectors.mapping(ContentTagEntity::getTagId, Collectors.toList())
-            ));
-        }
 
         // 计算每条内容的最终推荐分
         for (ContentRecommendVo item : candidates) {
             // 通用推荐分
             double generalScore = calcGeneralScore(item);
             // 偏好匹配分
-            List<Long> itemTags = contentTagMap.getOrDefault(item.getContentId(), Collections.emptyList());
-            double preferenceScore = calcPreferenceScore(item, categoryScoreMap, preferredTagSet, itemTags);
+            double preferenceScore = calcPreferenceScore(item, categoryScoreMap);
             // 最终分 = 0.6 * 通用分 + 0.4 * 偏好分
             item.setScore(0.6 * generalScore + 0.4 * preferenceScore);
         }
@@ -156,20 +134,11 @@ public class RecommendServiceImpl implements RecommendService {
      * 计算偏好匹配分
      */
     private double calcPreferenceScore(ContentRecommendVo item,
-                                       Map<Long, Double> categoryScoreMap,
-                                       Set<Long> preferredTagSet,
-                                       List<Long> itemTagIds) {
+                                       Map<Long, Double> categoryScoreMap) {
         // 分类匹配度 = 用户在该分类的点赞数 / 用户总点赞数
         double categoryMatch = categoryScoreMap.getOrDefault(item.getCategoryId(), 0.0);
 
-        // 标签匹配度 = 内容标签与用户偏好标签的交集数 / 内容标签总数
-        double tagMatch = 0.0;
-        if (itemTagIds != null && !itemTagIds.isEmpty()) {
-            long intersection = itemTagIds.stream().filter(preferredTagSet::contains).count();
-            tagMatch = (double) intersection / itemTagIds.size();
-        }
-
-        return (categoryMatch + tagMatch) / 2.0;
+        return categoryMatch;
     }
 
     @Override

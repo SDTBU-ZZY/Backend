@@ -15,21 +15,41 @@
         <result property="activeScore" column="active_score"/>
     </resultMap>
 
-    <!-- 获取用户活跃度排行 -->
+    <!-- 获取用户活跃度排行（直接从业务表实时统计） -->
     <select id="getUserActiveRank" resultMap="UserActiveRankMap">
         SELECT
-            ua.user_id,
+            t.user_id,
             u.user_name,
             u.nick_name,
             u.avatar,
-            SUM(ua.post_count) as post_count,
-            SUM(ua.comment_count) as comment_count,
-            SUM(ua.like_count) as like_count,
-            (SUM(ua.post_count) * 5 + SUM(ua.comment_count) * 2 + SUM(ua.like_count)) as active_score
-        FROM campus_user_active ua
-        LEFT JOIN sys_user u ON ua.user_id = u.user_id
-        WHERE ua.stat_date BETWEEN #{startDate} AND #{endDate}
-        GROUP BY ua.user_id, u.user_name, u.nick_name, u.avatar
+            COALESCE(t.post_count, 0) as post_count,
+            COALESCE(t.comment_count, 0) as comment_count,
+            COALESCE(t.like_count, 0) as like_count,
+            (COALESCE(t.post_count, 0) * 5 + COALESCE(t.comment_count, 0) * 2 + COALESCE(t.like_count, 0)) as active_score
+        FROM (
+            SELECT user_id,
+                   SUM(post_cnt) as post_count,
+                   SUM(comment_cnt) as comment_count,
+                   SUM(like_cnt) as like_count
+            FROM (
+                SELECT user_id, COUNT(*) as post_cnt, 0 as comment_cnt, 0 as like_cnt
+                FROM campus_content
+                WHERE del_flag = 0 AND create_time BETWEEN #{startDate} AND #{endDate}
+                GROUP BY user_id
+                UNION ALL
+                SELECT user_id, 0, COUNT(*), 0
+                FROM campus_comment
+                WHERE del_flag = 0 AND create_time BETWEEN #{startDate} AND #{endDate}
+                GROUP BY user_id
+                UNION ALL
+                SELECT user_id, 0, 0, COUNT(*)
+                FROM campus_content_love
+                WHERE create_time BETWEEN #{startDate} AND #{endDate}
+                GROUP BY user_id
+            ) combined
+            GROUP BY user_id
+        ) t
+        LEFT JOIN sys_user u ON t.user_id = u.user_id
         ORDER BY active_score DESC
         LIMIT #{limit}
     </select>

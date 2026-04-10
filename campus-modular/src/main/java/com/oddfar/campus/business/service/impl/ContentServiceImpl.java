@@ -8,7 +8,6 @@ import com.github.pagehelper.PageInfo;
 import com.oddfar.campus.business.core.expander.CampusConfigExpander;
 import com.oddfar.campus.business.domain.entity.CategoryEntity;
 import com.oddfar.campus.business.domain.entity.ContentEntity;
-import com.oddfar.campus.business.domain.entity.ContentTagEntity;
 import com.oddfar.campus.business.domain.vo.CampusFileVo;
 import com.oddfar.campus.business.domain.vo.ContentVo;
 import com.oddfar.campus.business.domain.vo.SendContentVo;
@@ -18,7 +17,6 @@ import com.oddfar.campus.business.mapper.ContentMapper;
 import com.oddfar.campus.business.service.CampusFileService;
 import com.oddfar.campus.business.service.CategoryService;
 import com.oddfar.campus.business.service.ContentService;
-import com.oddfar.campus.business.service.TagService;
 import com.oddfar.campus.business.service.RecommendService;
 import com.oddfar.campus.business.service.StatisticsService;
 import com.oddfar.campus.business.domain.vo.ContentRecommendVo;
@@ -49,8 +47,6 @@ public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity
     private ContentLoveMapper contentLoveMapper;
     @Resource
     private CampusFileService fileService;
-    @Resource
-    private TagService tagService;
     @Resource
     private RecommendService recommendService;
     @Resource
@@ -365,16 +361,6 @@ public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity
         if (contentIds.size() <= 0) {
             return;
         }
-        //获取有关系的tag列表
-        List<ContentTagEntity> contentTags = tagService.getTagListByContentIds(contentIds);
-        //把标签list转map
-        Map<Long, List<ContentTagEntity>> tagMap = contentTags.stream().collect(Collectors.groupingBy(ContentTagEntity::getContentId));
-        //文件信息加入到ContentVo集合
-        contentVos.forEach(vo -> {
-            if (tagMap.containsKey(vo.getContentId())) {
-                vo.setTags(tagMap.get(vo.getContentId()));
-            }
-        });
 
     }
 

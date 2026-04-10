@@ -35,7 +35,7 @@ export default {
   },
   data() {
     return {
-      title: 'campus',
+      title: '校园信息墙',
       logo: logoImg
     }
   }

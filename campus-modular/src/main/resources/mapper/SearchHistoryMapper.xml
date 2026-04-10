@@ -27,7 +27,7 @@
     <!-- 更新搜索次数 -->
     <update id="updateSearchCount">
         INSERT INTO campus_search_history (history_id, user_id, keyword, search_count, create_time, update_time)
-        VALUES (#{userId} * 100000 + CRC32(#{keyword}), #{userId}, #{keyword}, 1, NOW(), NOW())
+        VALUES (CRC32(CONCAT(#{userId}, '_', #{keyword})), #{userId}, #{keyword}, 1, NOW(), NOW())
         ON DUPLICATE KEY UPDATE
             search_count = search_count + 1,
             update_time = NOW()

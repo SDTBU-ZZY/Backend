@@ -184,6 +184,9 @@ public class TokenService {
     public void refreshToken(LoginUser loginUser) {
         String userKey = getTokenKey(loginUser.getToken());
         LoginUserToken loginUserToken = redisCache.getCacheObject(userKey);
+        if (loginUserToken == null) {
+            return;
+        }
         refreshToken(loginUser, loginUserToken);
     }
 
