@@ -3,7 +3,6 @@ package com.oddfar.campus.business.enums;
 /**
  * 消息类型枚举
  *
- * @author zhiyuan
  */
 public enum MessageTypeEnum {
 

@@ -17,9 +17,6 @@ import java.util.List;
 
 /**
  * 用户对象 sys_user
- *
- * @author 致远 oddfar@163.com
- * @since 1.0.0 2022-09-24
  */
 
 @TableName("sys_user")

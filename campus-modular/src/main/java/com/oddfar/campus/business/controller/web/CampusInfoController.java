@@ -17,7 +17,6 @@ import java.util.List;
 /**
  * 校园墙的一些信息
  *
- * @author 致远
  */
 @RestController
 @RequestMapping("/campus")

@@ -10,7 +10,6 @@ import java.util.List;
 
 /**
 *
-* @author 致远
 */
 @Mapper
 public interface SysUserConvert {

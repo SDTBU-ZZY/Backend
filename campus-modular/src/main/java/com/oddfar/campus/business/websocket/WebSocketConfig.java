@@ -7,7 +7,6 @@ import org.springframework.web.socket.server.standard.ServerEndpointExporter;
 /**
  * WebSocket 配置类
  *
- * @author zhiyuan
  */
 @Configuration
 public class WebSocketConfig {

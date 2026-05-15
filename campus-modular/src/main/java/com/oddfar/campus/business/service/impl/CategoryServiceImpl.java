@@ -42,28 +42,8 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, CategoryEnt
 
     @Override
     public List<CategoryEntity> categorySelect() {
-        /**
-         * 以下代码是获取一级列表，一级菜单后面跟着二级菜单
-         * 例如：表白主，表白子，寻物主，寻物子
-         * 此业务已不需要
-         */
-//        List<CategoryEntity> categoryList = categoryMapper.selectPrimary();
-//
-//        List<CategoryEntity> resList = new ArrayList<>(categoryList);
-//        int addNum = 1;
-//
-//        for (int i = 0; i < categoryList.size(); i++) {
-//            CategoryEntity category = categoryList.get(i);
-//            List<CategoryEntity> children = selectCategoryChildren(category.getCategoryId());
-//            if (children != null) {
-//                resList.addAll(i + addNum, children);
-//                addNum += children.size();
-//            }
-//        }
-
         return categoryMapper.selectList(new LambdaQueryWrapperX<CategoryEntity>()
                 .eq(CategoryEntity::getStatus, 0)
-//                .eq(CategoryEntity::getType, "N")
                 .orderByAsc(CategoryEntity::getOrderNum)
         );
     }

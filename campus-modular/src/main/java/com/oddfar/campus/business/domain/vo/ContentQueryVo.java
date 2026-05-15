@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * @author zhiyuan
  */
 @Data
 @AllArgsConstructor

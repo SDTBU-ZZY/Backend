@@ -10,7 +10,6 @@ import java.util.Date;
 /**
  * 内容统计实体
  *
- * @author zhiyuan
  */
 @Data
 @TableName("campus_content_stat")

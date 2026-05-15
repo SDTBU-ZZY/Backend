@@ -27,7 +27,6 @@ import java.util.stream.Collectors;
 /**
  * 搜索服务实现类
  *
- * @author zhiyuan
  */
 @Service
 public class SearchServiceImpl extends ServiceImpl<SearchHistoryMapper, SearchHistoryEntity>

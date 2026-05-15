@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * 搜索结果VO
  *
- * @author zhiyuan
  */
 @Data
 public class SearchResultVO {

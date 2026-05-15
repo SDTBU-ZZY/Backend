@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 校园墙内容管理
  *
- * @author 致远
  */
 @RestController
 @RequestMapping("/admin/content")

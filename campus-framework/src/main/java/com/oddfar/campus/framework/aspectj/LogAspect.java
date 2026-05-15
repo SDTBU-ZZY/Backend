@@ -43,7 +43,6 @@ import java.util.Map;
 /**
  * 操作日志记录处理
  *
- * @author 致远
  */
 @Aspect
 @Component

@@ -7,7 +7,6 @@ import com.oddfar.campus.business.domain.vo.ContentVo;
 import java.util.List;
 
 /**
- * @author 致远
  */
 public interface ContentLoveService extends IService<ContentLoveEntity> {
 

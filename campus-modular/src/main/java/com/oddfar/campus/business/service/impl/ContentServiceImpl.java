@@ -34,58 +34,71 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
+/**
+ * 内容服务实现类
+ *
+ * 【功能概述】
+ * 负责校园信息墙的核心业务：内容发布、内容查询、内容删除。
+ * 信息墙支持三种内容类型：纯文字(type=0)、图片(type=1)、视频(type=2)
+ *
+ * 【内容展示模式】
+ * - 最新墙：按发布时间倒序
+ * - 热门墙：按互动热度排序
+ * - 推荐墙：基于推荐算法排序（调用RecommendService）
+ * - 分类墙：按指定分类筛选
+ */
 @Service
 public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity>
         implements ContentService {
 
-    private static final int WEB_PAGE_SIZE = 10;
+    private static final int WEB_PAGE_SIZE = 10; // 前端每页显示条数
     @Resource
     private ContentMapper contentMapper;
     @Resource
-    private CategoryService categoryService;
+    private CategoryService categoryService;       // 分类服务
     @Resource
-    private ContentLoveMapper contentLoveMapper;
+    private ContentLoveMapper contentLoveMapper;   // 点赞数据访问
     @Resource
-    private CampusFileService fileService;
+    private CampusFileService fileService;         // 文件服务（图片/视频上传）
     @Resource
-    private RecommendService recommendService;
+    private RecommendService recommendService;     // 推荐服务
     @Resource
-    private StatisticsService statisticsService;
+    private StatisticsService statisticsService;   // 统计服务
 
+    /** 通用分页查询：设置查询条件 → 查询内容列表 → 填充文件URL和标签 */
     @Override
     public PageResult<ContentVo> page(ContentEntity contentEntity) {
-        //设置分类等其他参数
+        // 设置分类查询条件（包含子分类）
         setQueryContentEntity(contentEntity);
 
         List<ContentVo> contentVos = contentMapper.selectContentList(contentEntity);
+        // 处理匿名帖子（隐藏用户信息）
         setAnonymous(contentVos);
-        //获取文件url列表
+        // 填充每条内容的图片/视频URL
         setFileListByContentVos(contentVos);
-        //获取标签
+        // 填充标签信息
         setTagListByContentVos(contentVos);
 
         return PageUtils.getPageResult(contentVos);
     }
 
+    /** 最新墙：按发布时间倒序排列 */
     @Override
     public PageResult<ContentVo> newestPage() {
         ContentEntity contentEntity = new ContentEntity();
-        contentEntity.getParams().put("orderBy", "newest");
-        contentEntity.setStatus(1);
-        //开始分页
+        contentEntity.getParams().put("orderBy", "newest"); // 排序方式=最新
+        contentEntity.setStatus(1);                          // 只查已发布的
         PageUtils.startPage(WEB_PAGE_SIZE);
-
         return page(contentEntity);
     }
 
+    /** 热门墙：按互动热度排序（点赞+评论综合） */
     @Override
     public PageResult<ContentVo> hotPage() {
         ContentEntity contentEntity = new ContentEntity();
         contentEntity.setStatus(1);
-        contentEntity.getParams().put("orderBy", "hotContent");
-        //开始分页
+        contentEntity.getParams().put("orderBy", "hotContent"); // 排序方式=热门
         PageUtils.startPage(WEB_PAGE_SIZE);
-
         return page(contentEntity);
     }
 
@@ -123,31 +136,49 @@ public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity
         return contentVo;
     }
 
+    /**
+     * 发布信息墙内容（用户发帖的核心方法）
+     *
+     * 【完整流程】
+     * 1. 校验发布参数（分类是否存在、文件数量是否合规）
+     * 2. 设置内容属性（用户ID、文件数量、内容类型）
+     * 3. 生成唯一内容ID（雪花算法）
+     * 4. 插入数据库
+     * 5. 关联上传的文件（图片/视频）
+     * 6. 更新用户活跃度统计
+     *
+     * @param sendContentVo 发布内容的请求参数（包含文字内容、分类、文件列表等）
+     * @return 插入结果（1=成功）
+     */
     @Override
     @Transactional
     public int sendContent(SendContentVo sendContentVo) {
 
         ContentEntity contentEntity = new ContentEntity();
+        // 校验：分类是否存在、文件类型和数量是否合规
         assertAllowed(sendContentVo);
+        // 将请求参数复制到实体对象
         BeanUtil.copyProperties(sendContentVo, contentEntity);
 
-        //设置信息
+        // 设置发布者为当前登录用户
         contentEntity.setUserId(SecurityUtils.getUserId());
+        // 设置文件数量
         if (sendContentVo.getFileList() != null && sendContentVo.getFileList().size() > 0) {
             contentEntity.setFileCount(sendContentVo.getFileList().size());
-
         } else {
             contentEntity.setFileCount(0);
-            contentEntity.setType(0);
+            contentEntity.setType(0); // 无文件则强制为纯文字类型
         }
 
+        // 生成唯一内容ID并设置状态为已发布
         contentEntity.setContentId(IdWorker.getId());
-        contentEntity.setStatus(1); // 直接发布，不需要审核
+        contentEntity.setStatus(1); // status=1表示已发布（直接发布，不需要审核）
         int insert = contentMapper.insert(contentEntity);
-        //更新文件数据库
+
+        // 将上传的文件与该内容关联（更新文件表中的contentId字段）
         fileService.updateContentFile(sendContentVo.getFileList(), contentEntity.getContentId());
 
-        // 更新用户活跃度统计
+        // 更新用户活跃度（发帖+1, 评论+0, 点赞+0）
         statisticsService.updateUserActive(SecurityUtils.getUserId(), 1, 0, 0);
 
         return insert;
@@ -177,12 +208,6 @@ public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity
         if (contentEntity == null) {
             return;
         }
-        //TODO 删除信息墙的处理
-        //删除评论
-
-        //墙的文件处理
-
-        //删除墙
         contentMapper.deleteById(contentId);
     }
 
@@ -207,13 +232,24 @@ public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity
         }
     }
 
+    /**
+     * 推荐墙：基于推荐算法排序展示内容
+     *
+     * 流程：
+     * 1. 调用推荐服务获取推荐内容ID列表（已登录用个性化推荐，未登录用通用推荐）
+     * 2. 根据ID批量查询完整的ContentVo数据
+     * 3. 按推荐分重新排序（因为批量查询默认按时间排序）
+     * 4. 填充文件URL、标签、匿名信息等展示数据
+     */
     @Override
     public PageResult<ContentVo> recommendPage() {
-        // 获取推荐内容ID列表
+        // 根据登录状态选择推荐策略
         List<ContentRecommendVo> recommendList;
         if (SecurityUtils.isLogin()) {
+            // 已登录：使用个性化推荐（基于用户偏好）
             recommendList = recommendService.getPersonalizedRecommendation(SecurityUtils.getUserId(), WEB_PAGE_SIZE);
         } else {
+            // 未登录：使用通用推荐（基于全站热度）
             recommendList = recommendService.getGeneralRecommendation(WEB_PAGE_SIZE);
         }
 
@@ -221,21 +257,21 @@ public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity
             return new PageResult<>(new ArrayList<>(), 0);
         }
 
-        // 提取contentId列表
+        // 提取推荐结果中的contentId列表
         List<Long> contentIds = recommendList.stream()
                 .map(ContentRecommendVo::getContentId).collect(Collectors.toList());
 
-        // 查询完整ContentVo
+        // 批量查询完整的内容数据（包含用户信息、评论数等）
         List<ContentVo> contentVos = contentMapper.selectContentByIds(contentIds);
 
-        // 按推荐分重新排序（selectContentByIds默认按create_time排序）
+        // 按推荐分重新排序（selectContentByIds默认按create_time排序，需要恢复推荐顺序）
         Map<Long, Integer> orderMap = new HashMap<>();
         for (int i = 0; i < contentIds.size(); i++) {
             orderMap.put(contentIds.get(i), i);
         }
         contentVos.sort(Comparator.comparingInt(vo -> orderMap.getOrDefault(vo.getContentId(), Integer.MAX_VALUE)));
 
-        // 复用已有方法填充数据
+        // 填充展示数据
         setAnonymous(contentVos);
         setFileListByContentVos(contentVos);
         setTagListByContentVos(contentVos);
@@ -245,9 +281,14 @@ public class ContentServiceImpl extends ServiceImpl<ContentMapper, ContentEntity
 
 
     /**
-     * 文件 分类核对
+     * 发布前的参数校验
      *
-     * @param sendContentVo
+     * 校验规则：
+     * - 分类必须存在
+     * - 纯文字类型(type=0)：内容不能为空
+     * - 图片类型(type=1)：文件数量1~3张
+     * - 视频类型(type=2)：文件数量必须为1个
+     * - 文件必须真实存在（防止伪造文件ID）
      */
     private void assertAllowed(SendContentVo sendContentVo) {
 

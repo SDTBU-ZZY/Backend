@@ -101,7 +101,7 @@ public class SwaggerConfig {
                 // 描述
                 .description("描述：校园信息墙的接口文档列表")
                 // 作者信息
-                .contact(new Contact("致远", null, null))
+                .contact(new Contact("祝增圆", null, null))
                 // 版本
                 .version("版本号:" + "1.1.0")
                 .build();

@@ -6,7 +6,6 @@ import lombok.EqualsAndHashCode;
 
 /**
 *
-* @author 致远
 */
 @Data
 @EqualsAndHashCode(callSuper = true)

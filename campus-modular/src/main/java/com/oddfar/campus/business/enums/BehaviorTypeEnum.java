@@ -3,7 +3,6 @@ package com.oddfar.campus.business.enums;
 /**
  * 用户行为类型枚举
  *
- * @author zhiyuan
  */
 public enum BehaviorTypeEnum {
 

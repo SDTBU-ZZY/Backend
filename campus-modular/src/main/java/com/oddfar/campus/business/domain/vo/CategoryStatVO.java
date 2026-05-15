@@ -7,7 +7,6 @@ import java.io.Serializable;
 /**
  * 分类统计VO
  *
- * @author zhiyuan
  */
 @Data
 public class CategoryStatVO implements Serializable {

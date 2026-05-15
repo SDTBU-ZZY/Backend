@@ -24,6 +24,21 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 信息墙内容控制器（用户端API）
+ *
+ * 【功能概述】
+ * 提供用户端（前台网站）的内容相关接口：
+ * - 浏览内容列表（最新墙、热门墙、推荐墙、分类墙）
+ * - 查看内容详情
+ * - 发布新内容
+ * - 删除自己的内容
+ * - 查看自己发布/点赞的内容
+ *
+ * 【权限说明】
+ * - @Anonymous：无需登录即可访问（浏览类接口）
+ * - @PreAuthorize("@ss.resourceAuth()")：需要登录才能操作（发布、删除等）
+ */
 @RestController
 @RequestMapping("/campus")
 @ApiResource(name = "信息墙api", appCode = "campus", resBizType = ResBizTypeEnum.BUSINESS)
@@ -37,10 +52,15 @@ public class ContentInfoController {
     private RecommendService recommendService;
 
     /**
-     * 查询信息墙内容列表
+     * 查询信息墙内容列表（核心接口，首页调用）
      *
-     * @param contentQueryVo 查询参数
-     * @return
+     * 根据categoryId参数决定展示哪种墙：
+     * - "1"：最新墙（按时间倒序）
+     * - "2"：热门墙（按互动热度排序）
+     * - "2041766034467065857"：推荐墙（基于推荐算法）
+     * - 其他值：按指定分类ID筛选
+     *
+     * 返回数据包含：内容列表 + 当前用户的点赞ID列表（用于前端显示红心状态）
      */
     @Anonymous
     @GetMapping(value = "/contentList", name = "查询信息墙内容列表")
@@ -154,17 +174,6 @@ public class ContentInfoController {
         return R.ok().put(contentList);
 
     }
-
-    /**
-     * 查询自己的信息墙列表
-     */
-//    @PreAuthorize("@ss.resourceAuth()")
-//    @GetMapping(value = "/getOwnContent", name = "查询自己的信息墙列表")
-//    public R getOwnContent() {
-//        PageResult<ContentVo> contentList = contentService.getOwnContent();
-//
-//        return R.ok().put(contentList);
-//    }
 
     /**
      * 发布信息墙

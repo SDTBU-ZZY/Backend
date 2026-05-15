@@ -7,7 +7,6 @@ import java.io.Serializable;
 /**
  * 趋势统计VO
  *
- * @author zhiyuan
  */
 @Data
 public class TrendStatVO implements Serializable {

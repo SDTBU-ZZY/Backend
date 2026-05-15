@@ -3,7 +3,6 @@ package com.oddfar.campus.business.enums;
 /**
  * 推荐类型枚举
  *
- * @author zhiyuan
  */
 public enum RecommendTypeEnum {
 

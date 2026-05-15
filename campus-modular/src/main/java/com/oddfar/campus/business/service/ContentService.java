@@ -9,7 +9,6 @@ import com.oddfar.campus.common.domain.PageResult;
 import java.util.List;
 
 /**
- * @author ningzhiyuan
  */
 public interface ContentService extends IService<ContentEntity> {
 

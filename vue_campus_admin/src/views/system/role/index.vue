@@ -662,7 +662,6 @@ export default {
           this.$modal.msgSuccess("修改成功");
            this.openAuthApi = false;
         });
-        // console.log(this.form.resourceIds);
       }
     },
     /** 删除按钮操作 */

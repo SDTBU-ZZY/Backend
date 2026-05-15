@@ -17,7 +17,6 @@ import java.util.List;
 /**
  * 搜索控制器
  *
- * @author zhiyuan
  */
 @RestController
 @RequestMapping("/campus/search")

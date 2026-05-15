@@ -15,7 +15,6 @@ import org.springframework.web.multipart.MultipartFile;
 /**
  * 用户操作api
  *
- * @author 致远
  */
 @RestController
 @RequestMapping("/campus")

@@ -59,7 +59,6 @@ public class UserPwdResetServiceImpl implements UserPwdResetService {
         // 发送邮件
         MailSendContext.me().sendQQMail(CollUtil.newArrayList(email),
                 "重置密码验证码", content, true);
-//        System.out.println(content);
         //存入redis
         redisCache.setCacheObject(getCheckKey(email), random,
                 CampusConstant.RESET_PWD_EXPIRATION, TimeUnit.MINUTES);
@@ -79,7 +78,6 @@ public class UserPwdResetServiceImpl implements UserPwdResetService {
         if (userService.resetUserPwd(user.getUserName(), SecurityUtils.encryptPassword(password)) > 0) {
             //删除code
             redisCache.deleteObject(getCheckKey(email));
-            //TODO 下线：踢出此用户登录的所有会话
 
         }
 

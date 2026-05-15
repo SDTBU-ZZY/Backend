@@ -134,7 +134,6 @@ public class SysResourceServiceImpl extends ServiceImpl<SysResourceMapper, SysRe
             rr.setResourceCode(resourceEntity.getResourceCode());
             rrList.add(rr);
         }
-        System.out.println("rrList:" + rrList);
         return roleResourceMapper.saveBatch(rrList);
 
     }

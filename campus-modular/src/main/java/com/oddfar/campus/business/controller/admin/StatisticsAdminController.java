@@ -16,9 +16,15 @@ import javax.annotation.Resource;
 import java.util.List;
 
 /**
- * 统计分析控制器（管理端）
+ * 统计分析控制器（管理后台专用）
  *
- * @author zhiyuan
+ * 提供管理后台"数据统计"页面所需的所有API接口。
+ * 所有接口都需要管理员权限（通过@PreAuthorize注解控制）。
+ *
+ * 【对应前端页面】
+ * vue_campus_admin/src/views/campus/statistics/index.vue
+ * 页面包含：概览卡片、趋势折线图、分类饼图、用户活跃度排行表
+ *
  */
 @RestController
 @RequestMapping("/system/statistics")
@@ -29,6 +35,8 @@ public class StatisticsAdminController {
 
     /**
      * 获取系统概览统计
+     * 返回四个核心指标：总帖子数、总用户数、总评论数、总点赞数
+     * 对应前端页面顶部的四个数字卡片
      */
     @PreAuthorize("@ss.hasPermi('system:statistics:overview')")
     @GetMapping("/overview")
@@ -38,7 +46,11 @@ public class StatisticsAdminController {
     }
 
     /**
-     * 获取趋势统计
+     * 获取趋势统计数据
+     * 返回每天的新增用户数、新增帖子数、新增评论数
+     * 对应前端的ECharts折线图，支持切换7天/15天/30天
+     *
+     * @param days 查询天数，默认7天
      */
     @PreAuthorize("@ss.hasPermi('system:statistics:trend')")
     @GetMapping("/trend")
@@ -49,7 +61,11 @@ public class StatisticsAdminController {
     }
 
     /**
-     * 获取分类统计
+     * 获取分类统计数据
+     * 返回各内容分类的帖子数量分布
+     * 对应前端的ECharts饼图
+     *
+     * @param days 统计时间范围，默认7天
      */
     @PreAuthorize("@ss.hasPermi('system:statistics:category')")
     @GetMapping("/category")
@@ -60,7 +76,12 @@ public class StatisticsAdminController {
     }
 
     /**
-     * 获取用户活跃度排行
+     * 获取用户活跃度排行榜
+     * 综合发帖、评论、点赞计算活跃度得分，返回排名前N的用户
+     * 对应前端的排行榜表格
+     *
+     * @param days  统计时间范围，默认7天
+     * @param limit 返回条数，默认10
      */
     @PreAuthorize("@ss.hasPermi('system:statistics:user')")
     @GetMapping("/user/rank")
@@ -72,7 +93,8 @@ public class StatisticsAdminController {
     }
 
     /**
-     * 手动触发统计（仅用于测试）
+     * 手动触发每日统计（测试/运维用）
+     * 正常情况下由定时任务自动执行，此接口用于手动补跑
      */
     @PreAuthorize("@ss.hasPermi('system:statistics:stat')")
     @GetMapping("/stat")

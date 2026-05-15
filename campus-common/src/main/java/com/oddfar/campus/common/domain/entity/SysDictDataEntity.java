@@ -13,7 +13,6 @@ import javax.validation.constraints.Size;
 /**
  * 字典数据表 sys_dict_data
  *
- * @author 致远
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

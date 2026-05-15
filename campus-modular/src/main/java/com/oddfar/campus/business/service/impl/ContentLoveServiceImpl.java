@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * @author 致远
  */
 @Service
 public class ContentLoveServiceImpl extends ServiceImpl<ContentLoveMapper, ContentLoveEntity>

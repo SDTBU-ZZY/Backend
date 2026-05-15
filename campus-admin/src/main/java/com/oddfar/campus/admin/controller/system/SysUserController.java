@@ -23,7 +23,6 @@ import java.util.stream.Collectors;
 /**
  * 用户管理
  *
- * @author 致远
  */
 @RestController
 @RequestMapping("/system/user")

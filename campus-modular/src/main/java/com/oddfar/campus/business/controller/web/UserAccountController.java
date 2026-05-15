@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
  * 用户账户操作api
  * 绑定邮箱等
  *
- * @author 致远
  */
 @RestController
 @RequestMapping("/campus")
